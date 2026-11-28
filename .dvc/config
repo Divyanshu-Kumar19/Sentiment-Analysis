@@ -1,4 +1,4 @@
 [core]
     remote = myremote
 ['remote "myremote"']
-    url = C:\Users\divya\AppData\Local\Temp\dvc
+    url = s3://mlops-mini-project-divyanshu-bucket
