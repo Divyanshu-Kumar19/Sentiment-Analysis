@@ -23,6 +23,7 @@ def configure_mlflow() -> None:
     os.environ["DAGSHUB_USER_TOKEN"] = token
     os.environ["MLFLOW_TRACKING_USERNAME"] = DAGSHUB_OWNER
     os.environ["MLFLOW_TRACKING_PASSWORD"] = token
+    dagshub.auth.add_app_token(token)
     dagshub.init(
         repo_owner=DAGSHUB_OWNER,
         repo_name=DAGSHUB_REPOSITORY,

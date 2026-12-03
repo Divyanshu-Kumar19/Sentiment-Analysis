@@ -18,9 +18,10 @@ class MlflowTrackingTests(unittest.TestCase):
 
     @patch("src.mlflow_tracking.mlflow.set_tracking_uri")
     @patch("src.mlflow_tracking.dagshub.init")
+    @patch("src.mlflow_tracking.dagshub.auth.add_app_token")
     @patch("src.mlflow_tracking.load_dotenv")
     def test_configures_project_tracking(
-        self, load_dotenv, dagshub_init, set_tracking_uri
+        self, load_dotenv, add_app_token, dagshub_init, set_tracking_uri
     ):
         with patch.dict(os.environ, {"DAGSHUB_PAT": "test-token"}):
             configure_mlflow()
@@ -34,6 +35,7 @@ class MlflowTrackingTests(unittest.TestCase):
             )
 
         load_dotenv.assert_called_once_with()
+        add_app_token.assert_called_once_with("test-token")
         dagshub_init.assert_called_once_with(
             repo_owner="Divyanshu-Kumar19",
             repo_name="mlops-mini-project",
