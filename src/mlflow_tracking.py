@@ -14,11 +14,13 @@ MLFLOW_TRACKING_URI = (
 
 def configure_mlflow() -> None:
     load_dotenv()
-    token = os.environ.get("DAGSHUB_PAT")
+    token = os.environ.get("DAGSHUB_PAT", "").strip()
     if not token:
         raise EnvironmentError(
             "DAGSHUB_PAT is required. Set it in the environment or local .env file."
         )
+    if any(character.isspace() for character in token):
+        raise ValueError("DAGSHUB_PAT must be a single-line token.")
 
     os.environ["DAGSHUB_USER_TOKEN"] = token
     os.environ["MLFLOW_TRACKING_USERNAME"] = DAGSHUB_OWNER

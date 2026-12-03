@@ -16,6 +16,12 @@ class MlflowTrackingTests(unittest.TestCase):
                 configure_mlflow()
         load_dotenv.assert_called_once_with()
 
+    @patch("src.mlflow_tracking.load_dotenv")
+    def test_rejects_multiline_or_spaced_token(self, load_dotenv):
+        with patch.dict(os.environ, {"DAGSHUB_PAT": "invalid token"}):
+            with self.assertRaisesRegex(ValueError, "single-line token"):
+                configure_mlflow()
+
     @patch("src.mlflow_tracking.mlflow.set_tracking_uri")
     @patch("src.mlflow_tracking.dagshub.init")
     @patch("src.mlflow_tracking.dagshub.auth.add_app_token")
@@ -23,7 +29,7 @@ class MlflowTrackingTests(unittest.TestCase):
     def test_configures_project_tracking(
         self, load_dotenv, add_app_token, dagshub_init, set_tracking_uri
     ):
-        with patch.dict(os.environ, {"DAGSHUB_PAT": "test-token"}):
+        with patch.dict(os.environ, {"DAGSHUB_PAT": " \ntest-token\r\n"}):
             configure_mlflow()
             self.assertEqual(os.environ["DAGSHUB_USER_TOKEN"], "test-token")
             self.assertEqual(
