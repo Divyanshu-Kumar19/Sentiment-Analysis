@@ -24,6 +24,14 @@ class MlflowTrackingTests(unittest.TestCase):
     ):
         with patch.dict(os.environ, {"DAGSHUB_PAT": "test-token"}):
             configure_mlflow()
+            self.assertEqual(os.environ["DAGSHUB_USER_TOKEN"], "test-token")
+            self.assertEqual(
+                os.environ["MLFLOW_TRACKING_USERNAME"],
+                "Divyanshu-Kumar19",
+            )
+            self.assertEqual(
+                os.environ["MLFLOW_TRACKING_PASSWORD"], "test-token"
+            )
 
         load_dotenv.assert_called_once_with()
         dagshub_init.assert_called_once_with(

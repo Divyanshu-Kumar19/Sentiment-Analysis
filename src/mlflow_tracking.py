@@ -20,7 +20,8 @@ def configure_mlflow() -> None:
             "DAGSHUB_PAT is required. Set it in the environment or local .env file."
         )
 
-    os.environ["MLFLOW_TRACKING_USERNAME"] = token
+    os.environ["DAGSHUB_USER_TOKEN"] = token
+    os.environ["MLFLOW_TRACKING_USERNAME"] = DAGSHUB_OWNER
     os.environ["MLFLOW_TRACKING_PASSWORD"] = token
     dagshub.init(
         repo_owner=DAGSHUB_OWNER,
