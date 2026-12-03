@@ -9,7 +9,15 @@ import logging
 import mlflow
 import mlflow.sklearn
 import dagshub
-import yaml
+import os
+
+# Set up DagsHub credentials for MLflow tracking
+dagshub_token = os.getenv("DAGSHUB_PAT")
+if not dagshub_token:
+    raise EnvironmentError("DAGSHUB_PAT environment variable is not set")
+
+os.environ["MLFLOW_TRACKING_USERNAME"] = dagshub_token
+os.environ["MLFLOW_TRACKING_PASSWORD"] = dagshub_token
 
 dagshub.init(
     repo_owner="Divyanshu-Kumar19",
@@ -61,24 +69,6 @@ def load_data(file_path: str) -> pd.DataFrame:
         logger.error('Unexpected error occurred while loading the data: %s', e)
         raise
 
-def load_params(file_path: str) -> dict:
-    """Load pipeline parameters from YAML."""
-    try:
-        with open(file_path, 'r') as file:
-            params = yaml.safe_load(file)
-        if not isinstance(params, dict):
-            raise ValueError(f'Expected a YAML mapping in {file_path}')
-        return params
-    except (FileNotFoundError, yaml.YAMLError, ValueError) as e:
-        logger.error('Failed to load parameters from %s: %s', file_path, e)
-        raise
-
-def log_pipeline_params(params: dict) -> None:
-    """Log nested pipeline parameters to the active MLflow run."""
-    for section, section_params in params.items():
-        for param_name, param_value in section_params.items():
-            mlflow.log_param(f'{section}.{param_name}', param_value)
-
 def evaluate_model(clf, X_test: np.ndarray, y_test: np.ndarray) -> dict:
     """Evaluate the model and return the evaluation metrics."""
     try:
@@ -129,38 +119,34 @@ def main():
         try:
             clf = load_model('./models/model.pkl')
             test_data = load_data('./data/processed/test_bow.csv')
-            
+
             X_test = test_data.iloc[:, :-1].values
             y_test = test_data.iloc[:, -1].values
 
             metrics = evaluate_model(clf, X_test, y_test)
-            
+
             save_metrics(metrics, 'reports/metrics.json')
-            
+
             # Log metrics to MLflow
             for metric_name, metric_value in metrics.items():
                 mlflow.log_metric(metric_name, metric_value)
-            
-            # Log pipeline configuration alongside estimator parameters.
-            pipeline_params = load_params('params.yaml')
-            log_pipeline_params(pipeline_params)
 
             # Log model parameters to MLflow
             if hasattr(clf, 'get_params'):
-                model_params = clf.get_params()
-                for param_name, param_value in model_params.items():
+                params = clf.get_params()
+                for param_name, param_value in params.items():
                     mlflow.log_param(param_name, param_value)
-            
+
             # Log model to MLflow
             logged_model = mlflow.sklearn.log_model(clf, name="model")
-            
+
             # Save model info
             save_model_info(
                 run.info.run_id,
                 logged_model.model_id,
                 'reports/experiment_info.json',
             )
-            
+
             # Log the metrics file to MLflow
             mlflow.log_artifact('reports/metrics.json')
 
