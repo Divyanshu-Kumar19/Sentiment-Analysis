@@ -8,22 +8,8 @@ from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_a
 import logging
 import mlflow
 import mlflow.sklearn
-import dagshub
-import os
 
-# Set up DagsHub credentials for MLflow tracking
-dagshub_token = os.getenv("DAGSHUB_PAT")
-if not dagshub_token:
-    raise EnvironmentError("DAGSHUB_PAT environment variable is not set")
-
-os.environ["MLFLOW_TRACKING_USERNAME"] = dagshub_token
-os.environ["MLFLOW_TRACKING_PASSWORD"] = dagshub_token
-
-dagshub.init(
-    repo_owner="Divyanshu-Kumar19",
-    repo_name="mlops-mini-project",
-    mlflow=True,
-)
+from src.mlflow_tracking import configure_mlflow
 
 # logging configuration
 logger = logging.getLogger('model_evaluation')
@@ -114,6 +100,7 @@ def save_model_info(run_id: str, model_id: str, file_path: str) -> None:
         raise
 
 def main():
+    configure_mlflow()
     mlflow.set_experiment("dvc-pipeline")
     with mlflow.start_run() as run:  # Start an MLflow run
         try:

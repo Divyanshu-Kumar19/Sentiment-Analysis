@@ -40,7 +40,7 @@ def load_data(file_path: str) -> pd.DataFrame:
 def train_model(X_train: np.ndarray, y_train: np.ndarray) -> LogisticRegression:
     """Train the Logistic Regression model."""
     try:
-        clf = LogisticRegression(C=1, solver='liblinear', l1_ratio=0.0)
+        clf = LogisticRegression(C=1, solver='liblinear')
         clf.fit(X_train, y_train)
         logger.debug('Model training completed')
         return clf

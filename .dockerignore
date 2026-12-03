@@ -1,0 +1,17 @@
+.dvc/
+.git/
+.venv/
+.vscode/
+data/
+docs/
+mlruns/
+notebooks/
+reports/
+scripts/
+tests/
+__pycache__/
+**/__pycache__/
+*.log
+.env
+.env.*
+models/model.pkl

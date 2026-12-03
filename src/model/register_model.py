@@ -3,13 +3,8 @@
 import json
 import mlflow
 import logging
-import dagshub
 
-dagshub.init(
-    repo_owner="Divyanshu-Kumar19",
-    repo_name="mlops-mini-project",
-    mlflow=True,
-)
+from src.mlflow_tracking import configure_mlflow
 
 # logging configuration
 logger = logging.getLogger('model_registration')
@@ -49,8 +44,12 @@ def register_model(model_name: str, model_info: dict):
         
         # Register the model
         model_version = mlflow.register_model(model_uri, model_name)
+        client = mlflow.MlflowClient()
+        client.set_registered_model_alias(
+            model_name, "candidate", model_version.version
+        )
         logger.debug(
-            'Model %s version %s registered.',
+            'Model %s version %s registered with the "candidate" alias.',
             model_name,
             model_version.version,
         )
@@ -59,6 +58,7 @@ def register_model(model_name: str, model_info: dict):
         raise
 
 def main():
+    configure_mlflow()
     model_info_path = 'reports/experiment_info.json'
     model_info = load_model_info(model_info_path)
     model_name = "my_model"

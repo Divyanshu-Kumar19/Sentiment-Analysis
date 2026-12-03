@@ -1,0 +1,38 @@
+import os
+import unittest
+from unittest.mock import patch
+
+from src.mlflow_tracking import (
+    MLFLOW_TRACKING_URI,
+    configure_mlflow,
+)
+
+
+class MlflowTrackingTests(unittest.TestCase):
+    @patch("src.mlflow_tracking.load_dotenv")
+    def test_requires_dagshub_token(self, load_dotenv):
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaisesRegex(EnvironmentError, "DAGSHUB_PAT"):
+                configure_mlflow()
+        load_dotenv.assert_called_once_with()
+
+    @patch("src.mlflow_tracking.mlflow.set_tracking_uri")
+    @patch("src.mlflow_tracking.dagshub.init")
+    @patch("src.mlflow_tracking.load_dotenv")
+    def test_configures_project_tracking(
+        self, load_dotenv, dagshub_init, set_tracking_uri
+    ):
+        with patch.dict(os.environ, {"DAGSHUB_PAT": "test-token"}):
+            configure_mlflow()
+
+        load_dotenv.assert_called_once_with()
+        dagshub_init.assert_called_once_with(
+            repo_owner="Divyanshu-Kumar19",
+            repo_name="mlops-mini-project",
+            mlflow=True,
+        )
+        set_tracking_uri.assert_called_once_with(MLFLOW_TRACKING_URI)
+
+
+if __name__ == "__main__":
+    unittest.main()

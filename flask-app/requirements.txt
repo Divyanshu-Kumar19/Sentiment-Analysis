@@ -1,7 +1,0 @@
-Flask>=3.0,<4
-dagshub
-mlflow>=3.18.0,<4.0
-nltk>=3.8.1
-numpy>=1.26
-scikit-learn==1.9.0
-gunicorn

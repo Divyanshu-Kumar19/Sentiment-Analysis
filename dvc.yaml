@@ -2,8 +2,9 @@
 
 stages:
   data_ingestion:
-    cmd: python src/data/data_ingestion.py
+    cmd: python -m src.data.data_ingestion
     deps:
+    - src/__init__.py
     - src/data/data_ingestion.py
     params:
     - data_ingestion.test_size
@@ -11,17 +12,19 @@ stages:
     - data/raw
 
   data_preprocessing:
-    cmd: python src/data/data_preprocessing.py
+    cmd: python -m src.data.data_preprocessing
     deps:
     - data/raw
+    - src/__init__.py
     - src/data/data_preprocessing.py
     outs:
     - data/interim
 
   feature_engineering:
-    cmd: python src/features/feature_engineering.py
+    cmd: python -m src.features.feature_engineering
     deps:
     - data/interim
+    - src/__init__.py
     - src/features/feature_engineering.py
     params:
     - feature_engineering.max_features
@@ -30,19 +33,22 @@ stages:
     - models/vectorizer.pkl
 
   model_building:
-    cmd: python src/model/model_building.py
+    cmd: python -m src.model.model_building
     deps:
     - data/processed
+    - src/__init__.py
     - src/model/model_building.py
     outs:
     - models/model.pkl
 
   model_evaluation:
-    cmd: python src/model/model_evaluation.py
+    cmd: python -m src.model.model_evaluation
     deps:
     - models/model.pkl
     - data/processed/test_bow.csv
+    - src/__init__.py
     - src/model/model_evaluation.py
+    - src/mlflow_tracking.py
     params:
     - data_ingestion.test_size
     - feature_engineering.max_features
@@ -52,7 +58,9 @@ stages:
     - reports/experiment_info.json
 
   model_registration:
-    cmd: python src/model/register_model.py
+    cmd: python -m src.model.register_model
     deps:
     - reports/experiment_info.json
+    - src/__init__.py
     - src/model/register_model.py
+    - src/mlflow_tracking.py

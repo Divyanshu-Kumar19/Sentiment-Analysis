@@ -1,57 +1,122 @@
-mlops-mini-project
-==============================
+# MLOps Mini Project
 
-A small mlops-project
+Sentiment classification for tweets, built with DVC, MLflow, DagsHub, and a
+Flask application. Python 3.13 or newer is required.
 
-Project Organization
-------------
+## Project structure
 
-    ├── LICENSE
-    ├── Makefile           <- Makefile with commands like `make data` or `make train`
-    ├── README.md          <- The top-level README for developers using this project.
-    ├── data
-    │   ├── external       <- Data from third party sources.
-    │   ├── interim        <- Intermediate data that has been transformed.
-    │   ├── processed      <- The final, canonical data sets for modeling.
-    │   └── raw            <- The original, immutable data dump.
-    │
-    ├── docs               <- A default Sphinx project; see sphinx-doc.org for details
-    │
-    ├── models             <- Trained and serialized models, model predictions, or model summaries
-    │
-    ├── notebooks          <- Jupyter notebooks. Naming convention is a number (for ordering),
-    │                         the creator's initials, and a short `-` delimited description, e.g.
-    │                         `1.0-jqp-initial-data-exploration`.
-    │
-    ├── references         <- Data dictionaries, manuals, and all other explanatory materials.
-    │
-    ├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-    │   └── figures        <- Generated graphics and figures to be used in reporting
-    │
-    ├── requirements.txt   <- The requirements file for reproducing the analysis environment, e.g.
-    │                         generated with `pip freeze > requirements.txt`
-    │
-    ├── setup.py           <- makes project pip installable (pip install -e .) so src can be imported
-    ├── src                <- Source code for use in this project.
-    │   ├── __init__.py    <- Makes src a Python module
-    │   │
-    │   ├── data           <- Scripts to download or generate data
-    │   │   └── make_dataset.py
-    │   │
-    │   ├── features       <- Scripts to turn raw data into features for modeling
-    │   │   └── build_features.py
-    │   │
-    │   ├── models         <- Scripts to train models and then use trained models to make
-    │   │   │                 predictions
-    │   │   ├── predict_model.py
-    │   │   └── train_model.py
-    │   │
-    │   └── visualization  <- Scripts to create exploratory and results oriented visualizations
-    │       └── visualize.py
-    │
-    └── tox.ini            <- tox file with settings for running tox; see tox.readthedocs.io
+```text
+.
+├── data/                 # DVC-managed datasets and pipeline outputs
+├── deploy/               # CodeDeploy hooks
+├── docs/                 # Project documentation
+├── flask_app/            # Flask inference application
+├── models/               # DVC-managed model and vectorizer artifacts
+├── notebooks/            # Exploration and experiments
+├── scripts/              # Model promotion utilities
+├── src/
+│   ├── data/             # Data ingestion and preprocessing
+│   ├── features/         # Feature engineering
+│   ├── model/            # Training, evaluation, and registration
+│   └── mlflow_tracking.py
+├── tests/
+├── dvc.yaml
+└── requirements.txt
+```
 
+Generated datasets and model artifacts are managed by DVC, not committed to
+Git. The `.dvc/config` file contains this project's S3 remote; keep it pointed
+at your own bucket and region.
 
---------
+## Local setup
 
-<p><small>Project based on the <a target="_blank" href="https://drivendata.github.io/cookiecutter-data-science/">cookiecutter data science project template</a>. #cookiecutterdatascience</small></p>
+Use the Python 3.13 Conda environment, then install dependencies:
+
+```powershell
+conda activate ml313
+python --version
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install -r flask_app/requirements.txt
+```
+
+If needed, create it first with `conda create --name ml313 python=3.13`.
+
+Create a local environment file from the template:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Fill in the values described below. `.env` is ignored by Git; never commit it
+or paste token values into issues, chats, or source files.
+
+### DagsHub / MLflow credentials
+
+Create a DagsHub access token from your DagsHub account's user settings/access
+tokens page. Set it as `DAGSHUB_PAT` in `.env`. The tracking helper loads the
+file automatically and configures the MLflow tracking URI for
+`Divyanshu-Kumar19/mlops-mini-project`.
+
+For GitHub Actions, add a repository secret named `DAGSHUB_PAT` under
+**Settings → Secrets and variables → Actions**. Do not put the token in YAML.
+
+### DVC / S3 credentials
+
+The configured DVC remote uses AWS region `us-east-1`. Set an AWS access key
+with only the S3 permissions required for the project's DVC bucket using
+`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in your local `.env`, or use
+an IAM role/profile. For GitHub Actions, create repository secrets with those
+same names. Never commit AWS keys.
+
+The Python dotenv CLI loads `.env` for DVC commands:
+
+```powershell
+dotenv run -- dvc pull
+dotenv run -- dvc repro
+dotenv run -- dvc push
+```
+
+## Run the pipeline
+
+After credentials are configured and the DVC remote is reachable:
+
+```powershell
+dotenv run -- dvc pull
+dotenv run -- dvc repro
+dotenv run -- dvc push
+```
+
+The evaluation and registration stages log to the configured DagsHub MLflow
+tracking server. Registration assigns the `candidate` model alias. Promote a
+candidate to the `champion` alias after validation:
+
+```powershell
+python -m scripts.promote_model
+```
+
+The Flask app serves predictions from `models:/my_model@champion`:
+
+```powershell
+python -m nltk.downloader stopwords wordnet
+python -m flask_app.app
+```
+
+## Tests
+
+```powershell
+python test_environment.py
+python -m unittest discover -s tests -v
+```
+
+The model-registry integration tests are skipped by default. To opt in, set
+`RUN_DAGSHUB_TESTS=1` and export `DAGSHUB_PAT`. Flask route tests use mocked
+model and vectorizer loaders.
+
+## Deployment
+
+The Docker image uses Python 3.13 and expects `models/vectorizer.pkl` to be
+available in the build context, so pull DVC artifacts before building. At
+runtime, provide `DAGSHUB_PAT` through a protected environment file at
+`/etc/mlops-mini-project.env`; do not bake credentials into the image or
+deployment scripts.
