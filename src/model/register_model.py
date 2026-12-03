@@ -3,23 +3,13 @@
 import json
 import mlflow
 import logging
-import os
 import dagshub
 
-# Set up DagsHub credentials for MLflow tracking when available
-dagshub_token = os.getenv("DAGSHUB_PAT")
-dagshub_url = "https://dagshub.com"
-repo_owner = "Divyanshu-Kumar19"
-repo_name = "mlops-mini-project"
-
-if dagshub_token:
-    os.environ["MLFLOW_TRACKING_USERNAME"] = dagshub_token
-    os.environ["MLFLOW_TRACKING_PASSWORD"] = dagshub_token
-    mlflow.set_tracking_uri(f'{dagshub_url}/{repo_owner}/{repo_name}.mlflow')
-    dagshub.init(repo_owner=repo_owner, repo_name=repo_name, mlflow=True)
-else:
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
-
+dagshub.init(
+    repo_owner="Divyanshu-Kumar19",
+    repo_name="mlops-mini-project",
+    mlflow=True,
+)
 
 # logging configuration
 logger = logging.getLogger('model_registration')
@@ -55,34 +45,24 @@ def load_model_info(file_path: str) -> dict:
 def register_model(model_name: str, model_info: dict):
     """Register the model to the MLflow Model Registry."""
     try:
-        model_uri = f"runs:/{model_info['run_id']}/{model_info['model_path']}"
+        model_uri = f"models:/{model_info['model_id']}"
         
         # Register the model
         model_version = mlflow.register_model(model_uri, model_name)
-        
-        # Transition the model to "Staging" stage
-        client = mlflow.tracking.MlflowClient()
-        client.transition_model_version_stage(
-            name=model_name,
-            version=model_version.version,
-            stage="Staging"
+        logger.debug(
+            'Model %s version %s registered.',
+            model_name,
+            model_version.version,
         )
-        
-        logger.debug(f'Model {model_name} version {model_version.version} registered and transitioned to Staging.')
     except Exception as e:
         logger.error('Error during model registration: %s', e)
         raise
 
 def main():
-    try:
-        model_info_path = 'reports/experiment_info.json'
-        model_info = load_model_info(model_info_path)
-        
-        model_name = "my_model"
-        register_model(model_name, model_info)
-    except Exception as e:
-        logger.error('Failed to complete the model registration process: %s', e)
-        print(f"Error: {e}")
+    model_info_path = 'reports/experiment_info.json'
+    model_info = load_model_info(model_info_path)
+    model_name = "my_model"
+    register_model(model_name, model_info)
 
 if __name__ == '__main__':
     main()

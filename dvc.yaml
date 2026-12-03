@@ -43,6 +43,9 @@ stages:
     - models/model.pkl
     - data/processed/test_bow.csv
     - src/model/model_evaluation.py
+    params:
+    - data_ingestion.test_size
+    - feature_engineering.max_features
     metrics:
     - reports/metrics.json
     outs:

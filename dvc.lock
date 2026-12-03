@@ -89,13 +89,17 @@ stages:
       size: 40665
     - path: src/model/model_evaluation.py
       hash: md5
-      md5: 687680d45ff0e3759b8e6284f5f1ddbe
-      size: 5708
+      md5: 0a4d85a7ef868d2b0c5cd0f2b1b666b8
+      size: 6313
+    params:
+      params.yaml:
+        data_ingestion.test_size: 0.3
+        feature_engineering.max_features: 5000
     outs:
     - path: reports/experiment_info.json
       hash: md5
-      md5: d8ec4826a428da729e8aa9c99176fba3
-      size: 82
+      md5: 6ee766911a6534f0a0bc3234997b2947
+      size: 109
     - path: reports/metrics.json
       hash: md5
       md5: 88d6c94049ed7d24633cb849f5f82987
@@ -105,9 +109,9 @@ stages:
     deps:
     - path: reports/experiment_info.json
       hash: md5
-      md5: d8ec4826a428da729e8aa9c99176fba3
-      size: 82
+      md5: 6ee766911a6534f0a0bc3234997b2947
+      size: 109
     - path: src/model/register_model.py
       hash: md5
-      md5: 078bd023d2dd4a767d5d2a6f547ae29a
-      size: 2932
+      md5: be81a1d97d89839e70e68927e2ea4934
+      size: 2008

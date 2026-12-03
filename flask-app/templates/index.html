@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sentiment Analysis</title>
+</head>
+<body>
+    <main>
+        <h1>Sentiment Analysis</h1>
+        <form action="{{ url_for('predict') }}" method="post">
+            <label for="text">Enter text to analyze:</label><br>
+            <textarea id="text" name="text" rows="8" cols="60" required>{{ text }}</textarea><br>
+            <button type="submit">Predict sentiment</button>
+        </form>
+
+        {% if error %}
+        <p role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if result %}
+        <h2>Predicted sentiment: {{ result }}</h2>
+        {% endif %}
+    </main>
+</body>
+</html>
