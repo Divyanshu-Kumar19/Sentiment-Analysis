@@ -64,6 +64,12 @@ as `DOCKER_HUB_ACCESS_TOKEN`. On pushes to `master`, the pipeline logs in,
 builds, and publishes `<username>/emotion1:latest`. Do not put the access
 token in YAML.
 
+For automatic EC2 deployment, also add `EC2_HOST` (public DNS or IPv4),
+`EC2_USER` (usually `ubuntu`), and `EC2_SSH_KEY` (the private key contents)
+as repository secrets. Allow inbound TCP port 80 in the instance security
+group. After the image push succeeds, the workflow replaces the
+`emotion1-app` container and passes `DAGSHUB_PAT` to it at runtime.
+
 ### DVC / S3 credentials
 
 The configured DVC remote uses AWS region `us-east-1`. Set an AWS access key

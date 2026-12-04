@@ -115,3 +115,27 @@ jobs:
         env:
           DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
         run: docker push "${DOCKER_HUB_USERNAME}/emotion1:latest"
+
+      - name: Deploy to EC2
+        if: success()
+        uses: appleboy/ssh-action@v1
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DAGSHUB_PAT: ${{ secrets.DAGSHUB_PAT }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          envs: DOCKER_HUB_USERNAME,DAGSHUB_PAT
+          script: |
+            set -e
+            docker pull "$DOCKER_HUB_USERNAME/emotion1:latest"
+            if docker ps -a --format '{{.Names}}' | grep -Fxq emotion1-app; then
+              docker rm -f emotion1-app
+            fi
+            docker run --detach \
+              --restart unless-stopped \
+              --name emotion1-app \
+              --publish 80:5000 \
+              --env DAGSHUB_PAT \
+              "$DOCKER_HUB_USERNAME/emotion1:latest"
