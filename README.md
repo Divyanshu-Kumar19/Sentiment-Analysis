@@ -42,14 +42,9 @@ python -m pip install -r flask_app/requirements.txt
 
 If needed, create it first with `conda create --name ml313 python=3.13`.
 
-Create a local environment file from the template:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Fill in the values described below. `.env` is ignored by Git; never commit it
-or paste token values into issues, chats, or source files.
+Put your local credentials in the existing `.env` file at the project root.
+`.env` is ignored by Git; never commit it or paste token values into issues,
+chats, or source files.
 
 ### DagsHub / MLflow credentials
 
@@ -60,6 +55,14 @@ file automatically and configures the MLflow tracking URI for
 
 For GitHub Actions, add a repository secret named `DAGSHUB_PAT` under
 **Settings → Secrets and variables → Actions**. Do not put the token in YAML.
+
+### Docker Hub image publishing
+
+Add the Docker Hub username as the GitHub Actions repository secret
+`DOCKER_HUB_USERNAME` and a Docker Hub access token with read/write permission
+as `DOCKER_HUB_ACCESS_TOKEN`. On pushes to `master`, the pipeline logs in,
+builds, and publishes `<username>/emotion1:latest`. Do not put the access
+token in YAML.
 
 ### DVC / S3 credentials
 
