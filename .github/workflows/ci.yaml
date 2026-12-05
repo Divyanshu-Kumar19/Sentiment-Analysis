@@ -131,20 +131,30 @@ jobs:
             "${ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
           docker push "${ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
 
+      - name: Create ECR login token for EC2 deployment
+        if: success()
+        id: ecr-deploy-auth
+        shell: bash
+        run: |
+          password="$(aws ecr get-login-password --region us-east-1)"
+          echo "::add-mask::$password"
+          printf 'password=%s\n' "$password" >> "$GITHUB_OUTPUT"
+
       - name: Deploy ECR image to EC2
         if: success()
         uses: appleboy/ssh-action@v1
         env:
           DAGSHUB_PAT: ${{ secrets.DAGSHUB_PAT }}
+          ECR_PASSWORD: ${{ steps.ecr-deploy-auth.outputs.password }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: DAGSHUB_PAT
+          envs: DAGSHUB_PAT,ECR_PASSWORD
           script: |
             set -e
             image="658362403928.dkr.ecr.us-east-1.amazonaws.com/mlops-mini-project-ecr:latest"
-            aws ecr get-login-password --region us-east-1 |
+            printf '%s' "$ECR_PASSWORD" |
               sudo docker login --username AWS --password-stdin 658362403928.dkr.ecr.us-east-1.amazonaws.com
             sudo docker pull "$image"
             if sudo docker ps -a --format '{{.Names}}' | grep -Fxq mlops-ecr-app; then

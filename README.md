@@ -75,11 +75,11 @@ to it as well as the S3 permissions required by DVC.
 For automatic EC2 deployment, also add `EC2_HOST` (public DNS or IPv4),
 `EC2_USER` (usually `ubuntu`), and `EC2_SSH_KEY` (the private key contents)
 as repository secrets. Set `EC2_HOST` to the new instance's current public DNS
-or IPv4. The EC2 instance needs Docker, AWS CLI, and an attached IAM role with
-ECR pull permissions; do not send AWS access keys over SSH. Allow inbound TCP
-port 80 in its security group. After the ECR push succeeds, the workflow logs
-in using the instance role, replaces the `mlops-ecr-app` container, and passes
-`DAGSHUB_PAT` to it at runtime.
+or IPv4. The EC2 instance needs Docker; AWS CLI and an attached ECR role are
+not required because the workflow passes a short-lived ECR login token over
+SSH. Do not send AWS access keys over SSH. Allow inbound TCP port 80 in its
+security group. After the ECR push succeeds, the workflow replaces the
+`mlops-ecr-app` container and passes `DAGSHUB_PAT` to it at runtime.
 
 ### DVC / S3 credentials
 
