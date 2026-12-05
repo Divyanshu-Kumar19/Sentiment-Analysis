@@ -70,14 +70,16 @@ On pushes to `master`, the workflow also publishes the built image as
 `658362403928.dkr.ecr.us-east-1.amazonaws.com/mlops-mini-project-ecr:latest`.
 The ECR repository must exist, and the identity configured with
 `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` must have permission to push
-to it as well as the S3 permissions required by DVC. The existing EC2 deploy
-step still pulls the Docker Hub image.
+to it as well as the S3 permissions required by DVC.
 
 For automatic EC2 deployment, also add `EC2_HOST` (public DNS or IPv4),
 `EC2_USER` (usually `ubuntu`), and `EC2_SSH_KEY` (the private key contents)
-as repository secrets. Allow inbound TCP port 80 in the instance security
-group. After the Docker Hub image push succeeds, the workflow replaces the
-`emotion1-app` container and passes `DAGSHUB_PAT` to it at runtime.
+as repository secrets. Set `EC2_HOST` to the new instance's current public DNS
+or IPv4. The EC2 instance needs Docker, AWS CLI, and an attached IAM role with
+ECR pull permissions; do not send AWS access keys over SSH. Allow inbound TCP
+port 80 in its security group. After the ECR push succeeds, the workflow logs
+in using the instance role, replaces the `mlops-ecr-app` container, and passes
+`DAGSHUB_PAT` to it at runtime.
 
 ### DVC / S3 credentials
 
