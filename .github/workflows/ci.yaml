@@ -116,6 +116,21 @@ jobs:
           DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
         run: docker push "${DOCKER_HUB_USERNAME}/emotion1:latest"
 
+      - name: Log in to Amazon ECR
+        if: success()
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Tag and push Docker image to Amazon ECR
+        if: success()
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          ECR_REGISTRY: 658362403928.dkr.ecr.us-east-1.amazonaws.com
+          ECR_REPOSITORY: mlops-mini-project-ecr
+        run: |
+          docker tag "${DOCKER_HUB_USERNAME}/emotion1:latest" \
+            "${ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
+          docker push "${ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
+
       - name: Deploy to EC2
         if: success()
         uses: appleboy/ssh-action@v1

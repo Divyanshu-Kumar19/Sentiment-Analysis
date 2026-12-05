@@ -64,10 +64,19 @@ as `DOCKER_HUB_ACCESS_TOKEN`. On pushes to `master`, the pipeline logs in,
 builds, and publishes `<username>/emotion1:latest`. Do not put the access
 token in YAML.
 
+### Amazon ECR image publishing
+
+On pushes to `master`, the workflow also publishes the built image as
+`658362403928.dkr.ecr.us-east-1.amazonaws.com/mlops-mini-project-ecr:latest`.
+The ECR repository must exist, and the identity configured with
+`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` must have permission to push
+to it as well as the S3 permissions required by DVC. The existing EC2 deploy
+step still pulls the Docker Hub image.
+
 For automatic EC2 deployment, also add `EC2_HOST` (public DNS or IPv4),
 `EC2_USER` (usually `ubuntu`), and `EC2_SSH_KEY` (the private key contents)
 as repository secrets. Allow inbound TCP port 80 in the instance security
-group. After the image push succeeds, the workflow replaces the
+group. After the Docker Hub image push succeeds, the workflow replaces the
 `emotion1-app` container and passes `DAGSHUB_PAT` to it at runtime.
 
 ### DVC / S3 credentials
