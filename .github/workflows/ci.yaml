@@ -157,9 +157,11 @@ jobs:
             printf '%s' "$ECR_PASSWORD" |
               sudo docker login --username AWS --password-stdin 658362403928.dkr.ecr.us-east-1.amazonaws.com
             sudo docker pull "$image"
-            if sudo docker ps -a --format '{{.Names}}' | grep -Fxq mlops-ecr-app; then
-              sudo docker rm -f mlops-ecr-app
-            fi
+            for container_name in mlops-ecr-app emotion1-app; do
+              if sudo docker ps -a --format '{{.Names}}' | grep -Fxq "$container_name"; then
+                sudo docker rm -f "$container_name"
+              fi
+            done
             sudo --preserve-env=DAGSHUB_PAT docker run --detach \
               --restart unless-stopped \
               --name mlops-ecr-app \
