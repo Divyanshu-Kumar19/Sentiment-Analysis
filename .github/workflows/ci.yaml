@@ -168,3 +168,37 @@ jobs:
               --publish 80:5000 \
               --env DAGSHUB_PAT \
               "$image"
+
+      - name: Package CodeDeploy bundle
+        if: success()
+        run: |
+          zip -r deployment.zip \
+            appspec.yml \
+            Dockerfile \
+            .dockerignore \
+            flask_app \
+            src \
+            models/vectorizer.pkl \
+            deploy/scripts
+
+      - name: Upload CodeDeploy bundle to S3
+        if: success()
+        env:
+          S3_BUCKET: mlops-mini-project-divyanshu-bucket
+        run: |
+          aws s3 cp deployment.zip \
+            "s3://${S3_BUCKET}/codedeploy/deployment-${GITHUB_SHA}.zip" \
+            --region us-east-1
+
+      - name: Create AWS CodeDeploy deployment
+        if: success()
+        env:
+          S3_BUCKET: mlops-mini-project-divyanshu-bucket
+        run: |
+          aws deploy create-deployment \
+            --application-name "mlops-mini-project-codeDeploy-App" \
+            --deployment-config-name CodeDeployDefault.OneAtATime \
+            --deployment-group-name "mlops-mini-project-deployment-group" \
+            --s3-location "bucket=${S3_BUCKET},key=codedeploy/deployment-${GITHUB_SHA}.zip,bundleType=zip" \
+            --file-exists-behavior OVERWRITE \
+            --region us-east-1

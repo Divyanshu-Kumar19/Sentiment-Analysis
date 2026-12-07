@@ -81,6 +81,15 @@ SSH. Do not send AWS access keys over SSH. Allow inbound TCP port 80 in its
 security group. After the ECR push succeeds, the workflow replaces the
 `mlops-ecr-app` container and passes `DAGSHUB_PAT` to it at runtime.
 
+The workflow also packages the CodeDeploy app files, uploads a commit-specific
+bundle to the configured DVC S3 bucket under `codedeploy/`, and starts a
+deployment for application `mlops-mini-project-codeDeploy-App` and deployment
+group `mlops-mini-project-deployment-group` in `us-east-1`. The GitHub Actions
+AWS credentials need permission to upload the bundle and create deployments.
+The EC2 CodeDeploy deployment group must be configured separately. Its
+instances must have `/etc/mlops-mini-project.env` provisioned securely before
+the `ApplicationStart` hook runs; never place the DagsHub token in the bundle.
+
 ### DVC / S3 credentials
 
 The configured DVC remote uses AWS region `us-east-1`. Set an AWS access key
